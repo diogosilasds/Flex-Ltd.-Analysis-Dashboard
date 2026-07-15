@@ -1,0 +1,8 @@
+{
+  "name": "Flex Ltd. Analysis Dashboard",
+  "description": "Strategic analysis dashboard for Flex Ltd. (2026-2031) comparing operational and fundamental perspectives.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
