@@ -1,387 +1,376 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   TrendingUp, 
-  AlertTriangle, 
-  Briefcase, 
-  Cpu, 
-  Factory, 
-  SplitSquareHorizontal, 
-  DollarSign, 
-  Activity,
-  LineChart as LineChartIcon
+  ArrowUpRight, 
+  Download, 
+  FileSpreadsheet, 
+  ShieldAlert, 
+  BookOpen, 
+  ExternalLink, 
+  CheckCircle2, 
+  AlertTriangle,
+  Scale,
+  Cpu,
+  Layers,
+  FileText,
+  ChevronRight,
+  Info,
+  Lock,
+  Building
 } from 'lucide-react';
-import { 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  PieChart,
-  Pie,
-  Cell,
-  Legend
-} from 'recharts';
-import { cn } from '../lib/utils';
-
-// --- MOCK DATA ---
-const stockData = [
-  { month: 'Jul 2025', price: 52 },
-  { month: 'Oct 2025', price: 68 },
-  { month: 'Jan 2026', price: 92 },
-  { month: 'Apr 2026', price: 118 },
-  { month: 'Jul 2026', price: 132.24 },
-];
-
-const aiAdoptionData = [
-  { name: 'Em Produção', value: 5, fill: '#4ade80' },
-  { name: 'Testes/PoC (Não Produtivo)', value: 95, fill: '#ef4444' },
-];
-
-function KPICard({ 
-  title, 
-  value, 
-  subtitle, 
-  icon: Icon, 
-  trend, 
-  alert 
-}: { 
-  title: string; 
-  value: string; 
-  subtitle: string; 
-  icon: React.ElementType; 
-  trend?: 'up' | 'down' | 'neutral'; 
-  alert?: boolean;
-}) {
-  return (
-    <div className={cn(
-      "p-5 border-none flex flex-col justify-between relative overflow-hidden",
-      alert ? "bg-[#0A0A0A]" : "bg-[#0A0A0A]"
-    )}>
-      {/* Background glow for alert cards */}
-      {alert && <div className="absolute -top-10 -right-10 w-24 h-24 bg-red-500/10 blur-2xl rounded-full pointer-events-none" />}
-      
-      <div className="flex justify-between items-start mb-4 relative z-10">
-        <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#888]">{title}</h3>
-        <div className={cn(
-          "p-2 rounded-sm border",
-          alert ? "bg-red-500/10 text-red-500 border-red-500/30" : "bg-[#111] text-[#4ade80] border-[#262626]"
-        )}>
-          <Icon size={16} />
-        </div>
-      </div>
-      <div className="relative z-10">
-        <p className="text-2xl font-mono text-white tracking-tight">{value}</p>
-        <div className="flex items-center mt-2 space-x-2">
-          {trend === 'up' && <TrendingUp size={14} className="text-[#4ade80]" />}
-          {trend === 'down' && <TrendingUp size={14} className="text-red-500 transform rotate-180" />}
-          <p className={cn(
-            "text-[10px] uppercase font-mono tracking-wider",
-            alert ? "text-red-400/80" : "text-[#555]"
-          )}>{subtitle}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
+import { Navbar } from './Navbar';
+import { KPIGrid } from './KPIGrid';
+import { DataTableSection } from './DataTableSection';
+import { FinancialCharts } from './FinancialCharts';
+import { DualPerspective } from './DualPerspective';
+import { SourcesModal } from './SourcesModal';
+import { ExportModal } from './ExportModal';
+import { BalanceSheetModal } from './BalanceSheetModal';
+import { REFERENCES_DATA } from '../data/flexData';
 
 export function Dashboard() {
+  const [isSourcesOpen, setIsSourcesOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
+  const [isBalanceSheetOpen, setIsBalanceSheetOpen] = useState(false);
+  const [highlightSourceId, setHighlightSourceId] = useState<number | null>(null);
+
+  const handleOpenSource = (sourceId: number) => {
+    setHighlightSourceId(sourceId);
+    setIsSourcesOpen(true);
+  };
+
   return (
-    <div className="min-h-screen bg-[#050505] text-[#E4E4E4] font-sans flex flex-col overflow-auto selection:bg-[#4ade80]/30">
-      
-      {/* Header */}
-      <header className="border-b border-[#262626] bg-[#0A0A0A] px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-6">
-          <div className="text-xl font-black tracking-tighter text-white">FLEX <span className="text-[#4ade80]">LTD.</span></div>
-          <div className="hidden md:block h-4 w-[1px] bg-[#262626]"></div>
-          <div>
-            <h1 className="text-[11px] font-mono text-[#888] tracking-widest uppercase">Painel de Análise Estratégica & Fundamentalista (2026–2031)</h1>
-          </div>
-        </div>
-        <div className="flex items-center gap-8">
-          <div className="text-right hidden md:block">
-            <p className="text-[10px] text-[#888] uppercase tracking-wider mb-1">DATA BASE: JULHO 2026</p>
-            <p className="text-[10px] font-mono text-white flex items-center justify-end gap-2">
-              <Activity size={12} className="text-[#4ade80]" />
-              Sistemas Sincronizados
-            </p>
-          </div>
-          <div className="px-4 py-1 border border-[#262626] rounded-sm text-[10px] bg-[#111] text-[#888] tracking-widest font-mono">
-            LIVE DATA
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#0A0E17] text-[#F4F6F8] flex flex-col selection:bg-[#00E5FF]/20 selection:text-[#00E5FF]">
+      {/* Navigation Topbar */}
+      <Navbar 
+        onOpenSources={() => { setHighlightSourceId(null); setIsSourcesOpen(true); }}
+        onOpenExport={() => setIsExportOpen(true)}
+        onOpenBalanceSheet={() => setIsBalanceSheetOpen(true)}
+      />
 
-      <main className="max-w-[1200px] mx-auto w-full px-4 md:px-8 space-y-6 pb-12 mt-6">
+      <main className="flex-1 max-w-7xl 2xl:max-w-[1680px] 3xl:max-w-[2100px] w-full mx-auto px-3.5 sm:px-6 lg:px-8 2xl:px-12 py-5 sm:py-8 2xl:py-12 space-y-8 sm:space-y-12 2xl:space-y-16">
         
-        {/* KPI Grid */}
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-[#262626] border border-[#262626]">
-          <KPICard 
-            title="Preço da Ação (Jul 2026)" 
-            value="$132.24" 
-            subtitle="+154% em 12 meses" 
-            icon={LineChartIcon}
-            trend="up"
-          />
-          <KPICard 
-            title="Múltiplo (Forward P/E)" 
-            value="~30x" 
-            subtitle="Sem Margem de Segurança" 
-            icon={AlertTriangle}
-            alert
-          />
-          <KPICard 
-            title="Receita Ano Fiscal (2026)" 
-            value="$27.9B" 
-            subtitle="Encerrado em Março 2026" 
-            icon={DollarSign}
-          />
-          <KPICard 
-            title="Margem Operacional Adj." 
-            value="6.7%" 
-            subtitle="Meta atingida 1 ano antes" 
-            icon={Activity}
-            trend="up"
-          />
-        </section>
+        {/* =========================================================================
+            1. CABEÇALHO EXECUTIVO (TOPO DA PÁGINA - HERO SECTION)
+           ========================================================================= */}
+        <section id="hero-section" className="relative rounded-2xl bg-gradient-to-b from-[#111827] to-[#0A0E17] border border-[#1E293B] p-4 sm:p-8 lg:p-10 2xl:p-14 shadow-2xl overflow-hidden">
+          {/* Subtle Ambient Radial Glow */}
+          <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#00E5FF]/5 rounded-full blur-3xl pointer-events-none"></div>
 
-        {/* Dual Perspective Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-px bg-[#262626] border border-[#262626]">
-          
-          {/* Investor View (Value) - Match design left panel */}
-          <section className="col-span-1 lg:col-span-5 bg-[#0A0A0A] p-8 flex flex-col">
-            <header className="flex items-center gap-3 mb-8">
-              <div className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]"></div>
-              <div>
-                <h2 className="text-xs font-bold uppercase tracking-widest text-[#888]">A Lente de Graham & Dodd</h2>
-                <p className="text-[10px] text-[#555] font-mono mt-1">Mellody Hobson</p>
-              </div>
-            </header>
-
-            <div className="mb-8">
-              <h3 className="text-2xl font-light text-white leading-tight mb-4 italic">"O salto em 2026 é o reflexo da bolha, não sua solução."</h3>
-              <p className="text-sm text-[#888] leading-relaxed">
-                A especulação atual ignora a <span className="text-white italic">Margem de Segurança</span>. Negociando a 30x Forward P/E, a Flex está precificada para a perfeição absoluta em um mercado impulsionado por "máquinas de votação" em vez de pesadores de valor.
-              </p>
-            </div>
-
-            <div className="flex-1 space-y-6">
-              <div>
-                <h4 className="text-[11px] font-bold text-white mb-1 uppercase tracking-widest flex items-center gap-2">
-                  <Activity size={14} className="text-red-500" />
-                  Risco Sistêmico (Tokenmaxxing)
-                </h4>
-                <p className="text-xs text-[#555] leading-relaxed">
-                  Analogia ao colapso PontoCom. Provedores de hardware sofrem quando o software falha em justificar lucros reais.
-                </p>
-              </div>
-
-              <div>
-                <h4 className="text-[11px] font-bold text-white mb-1 uppercase tracking-widest flex items-center gap-2">
-                  <AlertTriangle size={14} className="text-red-500" />
-                  Longo Prazo (2027–2031)
-                </h4>
-                <p className="text-xs text-[#555] leading-relaxed">
-                  Possível excesso de capacidade produtiva (SpinCo) acionará a "Reversão à Média". RemainCo será a âncora real de valor.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-8 pt-6 border-t border-[#262626] space-y-4">
-              <div className="p-4 border border-[#262626] bg-[#050505]">
-                <div className="text-[10px] text-[#555] uppercase mb-2 font-bold tracking-wider">Métrica de Risco: Reversão à Média</div>
-                <div className="h-2 bg-[#1a1a1a] rounded-full overflow-hidden">
-                  <div className="h-full bg-red-500 w-[85%]"></div>
-                </div>
-                <div className="flex justify-between mt-2 font-mono text-[10px]">
-                  <span className="text-[#888]">EXPOSIÇÃO CRÍTICA</span>
-                  <span className="text-red-500">85% SKEW</span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Operator View (Growth) - Match design right panel */}
-          <section className="col-span-1 lg:col-span-7 bg-[#050505] p-8 flex flex-col relative">
-            <div className="absolute top-0 right-0 p-8 hidden md:block">
-              <div className="w-24 h-24 opacity-10 border border-[#4ade80] rounded-full flex items-center justify-center">
-                <div className="w-16 h-16 border border-[#4ade80] rounded-full animate-pulse"></div>
-              </div>
-            </div>
-
-            <header className="flex items-center gap-3 mb-8">
-              <div className="w-2 h-2 rounded-full bg-[#4ade80] shadow-[0_0_10px_rgba(74,222,128,0.5)]"></div>
-              <div>
-                <h2 className="text-xs font-bold uppercase tracking-widest text-[#888]">Visão Estratégica Operacional</h2>
-                <p className="text-[10px] text-[#555] font-mono mt-1">Revathi Advaithi (CEO)</p>
-              </div>
-            </header>
+          {/* Top Row: Left Monochrome Logo & Right Ticker Price */}
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-5 sm:gap-6 pb-6 sm:pb-8 border-b border-[#1E293B]">
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 relative z-10">
-              <div>
-                <h3 className="text-lg font-bold text-white mb-2 underline decoration-[#4ade80] underline-offset-8 decoration-2 flex items-center gap-2">
-                  <SplitSquareHorizontal size={16} className="text-[#4ade80]" />
-                  Spin-Off (1T 2027)
-                </h3>
-                <p className="text-xs text-[#888] leading-relaxed mt-4">
-                  Conclusão prevista 1T 2027. <em className="text-white italic">Pure-play</em> para infraestrutura física de IA, resfriamento e energia (SpinCo). RemainCo foca em saúde e automação.
-                </p>
+            {/* Canto superior esquerdo: Logotipo da Flex Ltd. em versão monocromática branca */}
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 2xl:w-18 2xl:h-18 bg-white text-[#0A0E17] rounded-md sm:rounded-lg flex items-center justify-center font-black text-xl sm:text-2xl 2xl:text-3xl font-heading shadow-md tracking-tighter flex-shrink-0">
+                flx
               </div>
-
               <div>
-                <h3 className="text-lg font-bold text-white mb-2 underline decoration-[#4ade80] underline-offset-8 decoration-2 flex items-center gap-2">
-                  <Cpu size={16} className="text-[#4ade80]" />
-                  Expansão IA
-                </h3>
-                <p className="text-xs text-[#888] leading-relaxed mt-4">
-                  Parceria Cerebras Systems (Jul 2026): aumento de <strong className="text-white font-medium">7x na capacidade de produção</strong> (CS-3). Contratos plurianuais (Google).
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="text-lg sm:text-2xl 2xl:text-3xl font-black uppercase tracking-wider text-white font-heading">
+                    FLEX LTD.
+                  </h2>
+                  <span className="text-[9px] sm:text-[10px] 2xl:text-xs font-mono px-2 py-0.5 rounded bg-[#1E293B] text-[#8A99AD] uppercase font-semibold whitespace-nowrap">
+                    Tier-1 EMS / AI Pure-Play Spin-off
+                  </span>
+                </div>
+                <p className="text-[11px] sm:text-xs 2xl:text-sm text-[#8A99AD] font-mono mt-0.5">
+                  Relações com Investidores • Prospecto Estratégico do Spin-off 2027
                 </p>
               </div>
             </div>
 
-            <div className="flex-1 border border-[#262626] rounded-sm p-6 bg-[#080808] flex flex-col relative z-10">
-              <div className="flex justify-between items-end mb-6">
-                <div>
-                  <div className="text-[10px] text-[#555] uppercase tracking-wider font-bold">Crescimento (Projeção RemainCo / SpinCo)</div>
-                  <div className="text-2xl font-light text-white mt-1">$27.9B <span className="text-xs text-[#4ade80] font-mono tracking-widest ml-2">FY2026 ACTUAL</span></div>
-                </div>
-                <div className="text-right">
-                  <div className="text-[10px] text-[#555] uppercase font-mono">Eficiência Operacional</div>
-                  <div className="text-xs text-[#4ade80] font-mono mt-1">OTIMIZADA (6.7%)</div>
-                </div>
+            {/* Lado direito do topo: Ticker NASDAQ: FLEX com Preço em 48pt Bold e Variação Percentual em Cyan Neon */}
+            <div className="flex flex-col md:items-end bg-[#0A0E17] p-3.5 sm:p-5 2xl:p-6 rounded-xl border border-[#1E293B] shadow-inner">
+              <div className="flex items-center gap-2 text-[11px] sm:text-xs 2xl:text-sm font-mono text-[#8A99AD] uppercase">
+                <span className="w-2 h-2 rounded-full bg-[#00E5FF] animate-pulse"></span>
+                <strong className="text-white font-bold tracking-wider">NASDAQ: FLEX</strong>
+                <span className="hidden xs:inline">• Cotação em Tempo Real</span>
               </div>
               
-              <div className="flex-1 flex items-end gap-2 mt-4 min-h-[120px]">
-                <div className="flex-1 bg-[#1a1a1a] h-[25%] rounded-t-sm relative group">
-                  <div className="absolute -top-6 left-0 text-[10px] text-[#444] font-mono">2024</div>
+              <div className="flex items-baseline justify-between md:justify-end gap-3 mt-1">
+                {/* 48pt Bold Impact Font for Stock Price */}
+                <span className="text-3xl sm:text-5xl lg:text-6xl 2xl:text-7xl font-black font-mono tracking-tight text-white">
+                  US$ 135,00
+                </span>
+                <div className="flex flex-col items-end">
+                  <span className="text-xs sm:text-base 2xl:text-lg font-bold font-mono text-[#00E5FF] flex items-center gap-0.5">
+                    <ArrowUpRight size={18} className="2xl:w-5 2xl:h-5" />
+                    +154,2%
+                  </span>
+                  <span className="text-[9px] sm:text-[10px] 2xl:text-xs font-mono text-[#8A99AD]">(12 Meses)</span>
                 </div>
-                <div className="flex-1 bg-[#262626] h-[40%] rounded-t-sm relative">
-                   <div className="absolute -top-6 left-0 text-[10px] text-[#444] font-mono">2025</div>
+              </div>
+
+              <div className="flex items-center gap-2 mt-2 text-[10px] sm:text-[11px] 2xl:text-xs font-mono text-[#8A99AD] flex-wrap">
+                <span>Pico Máximo 52 Semanas: <strong className="text-[#00E5FF]">US$ 135,00</strong></span>
+                <span>•</span>
+                <span>Múltiplo P/E: <strong className="text-[#FFB300]">58,0x</strong></span>
+              </div>
+            </div>
+          </div>
+
+          {/* Centralized Main Title in Montserrat uppercase Bold */}
+          <div className="mt-6 sm:mt-8 2xl:mt-10 text-center max-w-4xl 2xl:max-w-5xl mx-auto space-y-3 sm:space-y-4">
+            <h1 className="text-xl sm:text-3xl lg:text-4xl 2xl:text-5xl font-extrabold uppercase tracking-tight text-white font-heading leading-tight">
+              DISRUPÇÃO EM INFRAESTRUTURA DE IA E RESTRUTURAÇÃO CORPORATIVA (SPIN-OFF 2027)
+            </h1>
+            <p className="text-xs sm:text-base 2xl:text-lg text-[#8A99AD] leading-relaxed max-w-3xl 2xl:max-w-4xl mx-auto">
+              Dossiê analítico auditado sobre a cisão da unidade <strong className="text-white">Cloud and Power Infrastructure (CPI)</strong>, o atingimento recorde de <strong className="text-[#00E5FF]">6,7% de margem operacional</strong> e o confronto de valuation entre a tese executiva e os princípios de Graham & Dodd.
+            </p>
+
+            {/* Dois Botões de Ação (CTAs) */}
+            <div className="pt-3 sm:pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+              {/* Botão primário preenchido em Cyan Neon com texto em preto */}
+              <button
+                onClick={() => setIsExportOpen(true)}
+                className="w-full sm:w-auto px-5 sm:px-7 2xl:px-9 py-3 sm:py-3.5 2xl:py-4 rounded-lg 2xl:rounded-xl bg-[#00E5FF] hover:bg-[#00E5FF]/90 text-[#0A0E17] font-bold text-xs sm:text-sm 2xl:text-base uppercase tracking-wider font-heading flex items-center justify-center gap-2.5 transition-all transform hover:-translate-y-0.5 shadow-lg shadow-[#00E5FF]/20 cursor-pointer min-h-[44px] 2xl:min-h-[52px]"
+              >
+                <Download size={18} className="text-[#0A0E17] 2xl:w-5 2xl:h-5" />
+                <span>Baixar Relatório do Spin-off (PDF)</span>
+              </button>
+
+              {/* Botão secundário em contorno simples (outline) */}
+              <button
+                onClick={() => setIsBalanceSheetOpen(true)}
+                className="w-full sm:w-auto px-5 sm:px-7 2xl:px-9 py-3 sm:py-3.5 2xl:py-4 rounded-lg 2xl:rounded-xl bg-transparent hover:bg-[#111827] text-[#F4F6F8] hover:text-[#00E5FF] border border-[#1E293B] hover:border-[#00E5FF]/60 font-semibold text-xs sm:text-sm 2xl:text-base font-mono flex items-center justify-center gap-2.5 transition-all cursor-pointer min-h-[44px] 2xl:min-h-[52px]"
+              >
+                <FileSpreadsheet size={18} className="text-[#00E5FF] 2xl:w-5 2xl:h-5" />
+                <span>Acessar Balanço FY2026</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+
+        {/* =========================================================================
+            2. PAINEL DE MÉTRICAS E TABELA DE COLETA DE DADOS (SEÇÃO CENTRAL - SUPERIOR)
+           ========================================================================= */}
+        <section id="metrics-and-table-section" className="space-y-6 sm:space-y-8 2xl:space-y-10">
+          {/* Grade de 4 Cartões Numéricos (KPI Grid) */}
+          <KPIGrid onSelectSource={handleOpenSource} />
+
+          {/* Tabela de Coleta e Verificação de Dados */}
+          <DataTableSection onSelectSource={handleOpenSource} />
+        </section>
+
+
+        {/* =========================================================================
+            3. MÓDULO VISUAL DE GRÁFICOS (SEÇÃO CENTRAL - INTERMEDIÁRIA)
+           ========================================================================= */}
+        <section id="charts-module-section">
+          <FinancialCharts onSelectSource={handleOpenSource} />
+        </section>
+
+
+        {/* =========================================================================
+            4. BLOCO DE ANÁLISE ESTRATÉGICA E DEBATE DE PERSONAS (SEÇÃO CENTRAL - INFERIOR)
+           ========================================================================= */}
+        <section id="strategic-debate-section">
+          <DualPerspective onSelectSource={handleOpenSource} />
+        </section>
+
+
+        {/* =========================================================================
+            5. CONCLUSÃO E RODAPÉ INSTITUCIONAL (BASE DA PÁGINA)
+           ========================================================================= */}
+        <section id="conclusion-and-footer-section" className="space-y-6 sm:space-y-8 2xl:space-y-10">
+          {/* Bloco Final de Largura Total (Full Width) para o Resumo do Diagnóstico */}
+          <div className="bg-[#111827] border border-[#1E293B] rounded-2xl p-5 sm:p-8 lg:p-10 2xl:p-12 shadow-2xl relative overflow-hidden">
+            {/* Top Badge */}
+            <div className="flex items-center justify-center gap-2 mb-3 sm:mb-4">
+              <span className="text-[10px] sm:text-[11px] 2xl:text-xs font-mono uppercase px-3 py-1 rounded-full bg-[#00E5FF]/10 text-[#00E5FF] border border-[#00E5FF]/30 font-bold tracking-widest text-center">
+                Síntese do Diagnóstico Estratégico (2026–2031)
+              </span>
+            </div>
+
+            {/* Centralized Diagnostic Title */}
+            <h2 className="text-lg sm:text-2xl lg:text-3xl 2xl:text-4xl font-black uppercase text-center text-white font-heading max-w-3xl 2xl:max-w-4xl mx-auto">
+              Veredito de Valuation & Perspectiva Fundamentalista
+            </h2>
+
+            {/* As 3 Conclusões Finais */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 2xl:gap-8 mt-6 sm:mt-8">
+              {/* Conclusão 1: Ausência de Caráter Defensivo na Alta */}
+              <div className="p-4 sm:p-5 2xl:p-7 rounded-xl bg-[#0A0E17] border border-[#1E293B] flex flex-col justify-between group hover:border-[#00E5FF]/40 transition-colors">
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="w-6 h-6 2xl:w-7 2xl:h-7 rounded-full bg-[#00E5FF]/20 text-[#00E5FF] font-mono font-bold text-xs 2xl:text-sm flex items-center justify-center border border-[#00E5FF]/40 flex-shrink-0">
+                      1
+                    </span>
+                    <h3 className="text-xs sm:text-sm 2xl:text-base font-bold uppercase text-white font-heading">
+                      Ausência de Caráter Defensivo na Alta
+                    </h3>
+                  </div>
+                  <p className="text-xs 2xl:text-sm text-[#8A99AD] leading-relaxed">
+                    O salto vertical para US$ 135,00 não refletiu um fluxo de capital defensivo ou fuga para ativos seguros. O rali resultou da reprecificação acelerada das expectativas em torno da divisão de energia e do anúncio do spin-off da <strong className="text-white">CPI</strong>, combinados à alavancagem operacional histórica do Q4 FY2026.
+                  </p>
                 </div>
-                <div className="flex-1 bg-[#4ade80] h-[95%] rounded-t-sm shadow-[0_0_20px_rgba(74,222,128,0.15)] relative">
-                  <div className="absolute -top-6 left-0 text-[10px] text-[#4ade80] font-mono font-bold">2026</div>
+                <div className="mt-4 pt-3 border-t border-[#1E293B] text-[10px] 2xl:text-xs font-mono text-[#00E5FF]">
+                  Múltiplos esticados (P/E de 12,5x para 58,0x)
                 </div>
-                <div className="flex-1 border-t-2 border-dashed border-[#4ade80] h-[85%] relative opacity-70">
-                  <div className="absolute -top-6 left-0 text-[10px] text-[#888] font-mono">2027 (SPIN)</div>
+              </div>
+
+              {/* Conclusão 2: Margem de Segurança Reduzida */}
+              <div className="p-4 sm:p-5 2xl:p-7 rounded-xl bg-[#0A0E17] border border-[#1E293B] flex flex-col justify-between group hover:border-[#FFB300]/40 transition-colors">
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="w-6 h-6 2xl:w-7 2xl:h-7 rounded-full bg-[#FFB300]/20 text-[#FFB300] font-mono font-bold text-xs 2xl:text-sm flex items-center justify-center border border-[#FFB300]/40 flex-shrink-0">
+                      2
+                    </span>
+                    <h3 className="text-xs sm:text-sm 2xl:text-base font-bold uppercase text-white font-heading">
+                      Margem de Segurança Reduzida
+                    </h3>
+                  </div>
+                  <p className="text-xs 2xl:text-sm text-[#8A99AD] leading-relaxed">
+                    Sob a ótica clássica de Graham & Dodd, a ação eliminou sua margem de segurança no patamar de US$ 132–135. A margem líquida estrutural de <strong className="text-white">~3,2% a 3,4%</strong> e o CapEx massivo projetado de <strong className="text-white">US$ 1,5B</strong> em FY2027 deixam a empresa vulnerável caso haja qualquer atraso nas entregas dos hiperescaladores.
+                  </p>
                 </div>
-                <div className="flex-1 border-t border-dashed border-[#262626] h-[75%] relative">
-                   <div className="absolute -top-6 left-0 text-[10px] text-[#444] font-mono">2028</div>
+                <div className="mt-4 pt-3 border-t border-[#1E293B] text-[10px] 2xl:text-xs font-mono text-[#FFB300]">
+                  Sensibilidade elevada a correções de curto prazo
+                </div>
+              </div>
+
+              {/* Conclusão 3: Cenário para 5 Anos (2031) */}
+              <div className="p-4 sm:p-5 2xl:p-7 rounded-xl bg-[#0A0E17] border border-[#1E293B] flex flex-col justify-between group hover:border-[#00E5FF]/40 transition-colors">
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="w-6 h-6 2xl:w-7 2xl:h-7 rounded-full bg-[#00E5FF]/20 text-[#00E5FF] font-mono font-bold text-xs 2xl:text-sm flex items-center justify-center border border-[#00E5FF]/40 flex-shrink-0">
+                      3
+                    </span>
+                    <h3 className="text-xs sm:text-sm 2xl:text-base font-bold uppercase text-white font-heading">
+                      Cenário para 5 Anos (2031)
+                    </h3>
+                  </div>
+                  <p className="text-xs 2xl:text-sm text-[#8A99AD] leading-relaxed">
+                    A longo prazo, a separação criará duas entidades sólidas: a <strong className="text-[#00E5FF]">SpinCo</strong> como líder global em refrigeração JetCool e montagem de supercomputadores IA, e a <strong className="text-white">RemainCo</strong> gerando caixa estável. A assimetria favorável para novas entradas ressurgirá após a digestão de múltiplos do ciclo de 2027/28.
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-[#1E293B] text-[10px] 2xl:text-xs font-mono text-[#00E5FF]">
+                  Geração consolidada de valor pós-maturação
                 </div>
               </div>
             </div>
-          </section>
-        </div>
-
-        {/* Charts Section */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-px bg-[#262626] border border-[#262626]">
-          
-          {/* Stock Chart */}
-          <div className="col-span-1 lg:col-span-8 bg-[#080808] p-6 md:p-8">
-            <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#555] mb-6">Trajetória de Precificação FLEX (Euforia Especulativa)</h3>
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={stockData} margin={{ top: 5, right: 20, bottom: 5, left: -20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#262626" vertical={false} />
-                  <XAxis 
-                    dataKey="month" 
-                    stroke="#555" 
-                    fontSize={10}
-                    tickLine={false}
-                    axisLine={false}
-                    fontFamily="monospace"
-                  />
-                  <YAxis 
-                    stroke="#555" 
-                    fontSize={10}
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={(value) => `$${value}`}
-                    fontFamily="monospace"
-                  />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#111', borderColor: '#262626', borderRadius: '2px' }}
-                    itemStyle={{ color: '#E4E4E4', fontFamily: 'monospace', fontSize: '12px' }}
-                    labelStyle={{ color: '#888', fontSize: '10px', textTransform: 'uppercase' }}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="price" 
-                    stroke="#4ade80" 
-                    strokeWidth={2}
-                    dot={{ r: 3, fill: '#050505', strokeWidth: 2, stroke: '#4ade80' }}
-                    activeDot={{ r: 5, fill: '#4ade80', stroke: '#050505' }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
           </div>
 
-          {/* AI Reality Check Chart */}
-          <div className="col-span-1 lg:col-span-4 bg-[#0A0A0A] p-6 md:p-8">
-            <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#555] mb-6">Adoção Real de IA (2026)</h3>
-            <div className="h-64 w-full flex flex-col">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={aiAdoptionData}
-                    cx="50%"
-                    cy="45%"
-                    innerRadius={65}
-                    outerRadius={85}
-                    paddingAngle={2}
-                    dataKey="value"
-                    stroke="none"
+
+          {/* Rodapé Institucional com Disclaimers, Links SEC e 12 Referências Auditadas */}
+          <footer className="pt-6 sm:pt-8 pb-10 sm:pb-12 border-t border-[#1E293B] space-y-6 sm:space-y-8">
+            
+            {/* Direct SEC Filings Links Row */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 2xl:p-5 rounded-xl bg-[#111827] border border-[#1E293B]">
+              <div className="flex items-center gap-3">
+                <Building size={20} className="text-[#00E5FF] 2xl:w-6 2xl:h-6 flex-shrink-0" />
+                <div>
+                  <h4 className="text-xs 2xl:text-sm font-bold uppercase text-white font-heading">
+                    Documentos Regulatórios Arquivados na SEC
+                  </h4>
+                  <p className="text-[10px] sm:text-[11px] 2xl:text-xs text-[#8A99AD]">
+                    Acesse as declarações oficiais de registro e demonstrações auditadas da Flex Ltd.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+                <button
+                  onClick={() => setIsBalanceSheetOpen(true)}
+                  className="flex-1 sm:flex-none px-3 py-2 2xl:px-4 2xl:py-2.5 rounded-lg bg-[#0A0E17] hover:bg-[#1E293B] text-xs 2xl:text-sm font-mono text-[#00E5FF] border border-[#1E293B] flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-h-[40px] 2xl:min-h-[44px]"
+                >
+                  <FileText size={13} className="2xl:w-4 2xl:h-4" />
+                  <span>SEC Form 10-K (FY26)</span>
+                </button>
+                <button
+                  onClick={() => handleOpenSource(10)}
+                  className="flex-1 sm:flex-none px-3 py-2 2xl:px-4 2xl:py-2.5 rounded-lg bg-[#0A0E17] hover:bg-[#1E293B] text-xs 2xl:text-sm font-mono text-[#F4F6F8] hover:text-[#00E5FF] border border-[#1E293B] flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-h-[40px] 2xl:min-h-[44px]"
+                >
+                  <FileText size={13} className="2xl:w-4 2xl:h-4" />
+                  <span>Form 8-K (Spin-off CPI)</span>
+                </button>
+                <button
+                  onClick={() => handleOpenSource(11)}
+                  className="flex-1 sm:flex-none px-3 py-2 2xl:px-4 2xl:py-2.5 rounded-lg bg-[#0A0E17] hover:bg-[#1E293B] text-xs 2xl:text-sm font-mono text-[#F4F6F8] hover:text-[#00E5FF] border border-[#1E293B] flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-h-[40px] 2xl:min-h-[44px]"
+                >
+                  <FileText size={13} className="2xl:w-4 2xl:h-4" />
+                  <span>Form 10-12B (Registration)</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Full List of 12 Numbered References formatted in 10pt Cool Gray */}
+            <div className="space-y-3">
+              <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-1">
+                <h4 className="text-xs 2xl:text-sm font-bold uppercase tracking-wider text-[#F4F6F8] font-heading flex items-center gap-2">
+                  <BookOpen size={14} className="text-[#00E5FF] 2xl:w-4 2xl:h-4" />
+                  Fontes e Referências Auditadas [1] a [12]
+                </h4>
+                <span className="text-[10px] 2xl:text-xs font-mono text-[#8A99AD]">
+                  Norma Técnica de Citação e Conciliação
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-6 gap-2.5 sm:gap-3 2xl:gap-4">
+                {REFERENCES_DATA.map((ref) => (
+                  <div
+                    key={ref.id}
+                    onClick={() => handleOpenSource(ref.id)}
+                    className="p-2.5 2xl:p-3.5 rounded-lg bg-[#111827]/60 border border-[#1E293B] hover:border-[#00E5FF]/40 transition-colors cursor-pointer group flex items-start gap-2.5"
                   >
-                    {aiAdoptionData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.fill} />
-                    ))}
-                  </Pie>
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#111', borderColor: '#262626', borderRadius: '2px' }}
-                    itemStyle={{ color: '#E4E4E4', fontFamily: 'monospace', fontSize: '12px' }}
-                  />
-                  <Legend 
-                    verticalAlign="bottom" 
-                    height={36} 
-                    iconType="circle"
-                    formatter={(value) => <span className="text-[#888] text-[10px] uppercase tracking-wider ml-1">{value}</span>}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+                    <span className="text-[10px] 2xl:text-xs font-mono font-bold text-[#00E5FF] bg-[#0A0E17] px-1.5 py-0.5 rounded border border-[#1E293B] flex-shrink-0">
+                      [{ref.id}]
+                    </span>
+                    <div className="overflow-hidden min-w-0">
+                      <div className="text-[11px] 2xl:text-xs font-semibold text-[#F4F6F8] group-hover:text-[#00E5FF] transition-colors truncate">
+                        {ref.title}
+                      </div>
+                      <div className="text-[10px] 2xl:text-[11px] text-[#8A99AD] font-mono truncate">
+                        {ref.sourceName} • {ref.date}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+
+            {/* Mandatory Disclaimers / Safe Harbor / Forward-Looking Statements */}
+            <div className="p-4 2xl:p-6 rounded-xl bg-[#0A0E17] border border-[#1E293B] text-[10px] 2xl:text-xs text-[#8A99AD] leading-relaxed space-y-2 font-mono">
+              <div className="flex items-center gap-1.5 text-white font-bold uppercase font-heading text-[11px] 2xl:text-xs">
+                <ShieldAlert size={14} className="text-[#FFB300] 2xl:w-4 2xl:h-4" />
+                <span>Avisos Legais Obrigatórios de IPO / Spin-off (Safe Harbor & Disclaimers)</span>
+              </div>
+              <p>
+                <strong>Declarações sobre o Futuro (Forward-Looking Statements):</strong> Este documento contém declarações prospectivas nos termos da Seção 27A do Securities Act de 1933 e da Seção 21E do Securities Exchange Act de 1934. Declarações sobre o spin-off da unidade CPI, datas estimadas para o Q1 2027, metas de receita, margem operacional ajustada, investimentos em CapEx e contratos com parceiros industriais e hiperescaladores envolvem riscos materiais e incertezas que podem fazer com que os resultados reais divirjam substancialmente das expectativas apresentadas.
+              </p>
+              <p>
+                <strong>Isenção de Recomendação de Investimento:</strong> O material aqui disponibilizado tem finalidade estritamente informativa e analítica. Não constitui oferta de venda nem solicitação de oferta de compra de títulos mobiliários em qualquer jurisdição. Investimentos em ações e ativos de tecnologia envolvem risco de perda de capital. Consulte os relatórios oficiais arquivados pela Flex Ltd. na U.S. Securities and Exchange Commission (SEC) antes de tomar qualquer decisão financeira.
+              </p>
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-between text-[#8A99AD] border-t border-[#1E293B]/60 gap-1 text-center sm:text-left">
+                <span>© 2026–2027 Flex Ltd. Todos os direitos reservados.</span>
+                <span>NASDAQ: FLEX • CUSIP: Y2573F 102 • Sede Corporativa: Austin, TX</span>
+              </div>
+            </div>
+
+          </footer>
 
         </section>
+
       </main>
-      
-      {/* Bottom Projection Banner */}
-      <footer className="h-20 bg-[#0A0A0A] border-t border-[#262626] px-8 flex items-center justify-between mt-auto">
-        <div className="flex gap-12">
-          <div className="hidden md:block">
-            <div className="text-[9px] text-[#555] uppercase tracking-widest mb-1">RemainCo (Diversificada)</div>
-            <div className="text-xs text-white font-medium">Saúde, Auto, Industrial</div>
-          </div>
-          <div>
-            <div className="text-[9px] text-[#555] uppercase tracking-widest mb-1">SpinCo (Pure AI)</div>
-            <div className="text-xs text-[#4ade80] font-medium">Liquid Cooling & Power</div>
-          </div>
-        </div>
-        
-        <div className="flex items-center gap-4">
-           <div className="text-right hidden sm:block">
-             <div className="text-[9px] text-[#555] uppercase tracking-widest mb-1">Visão 2031</div>
-             <div className="text-[10px] font-mono text-white">SECULAR DEMAND</div>
-           </div>
-           <div className="hidden sm:block w-px h-8 bg-[#262626]"></div>
-           <button className="px-6 py-2 bg-white text-black text-[10px] font-bold uppercase tracking-widest hover:bg-[#ccc] transition-colors rounded-sm cursor-pointer">
-             Exportar
-           </button>
-        </div>
-      </footer>
+
+      {/* Interactive Modals */}
+      <SourcesModal 
+        isOpen={isSourcesOpen} 
+        onClose={() => setIsSourcesOpen(false)} 
+        highlightSourceId={highlightSourceId} 
+      />
+
+      <ExportModal 
+        isOpen={isExportOpen} 
+        onClose={() => setIsExportOpen(false)} 
+      />
+
+      <BalanceSheetModal 
+        isOpen={isBalanceSheetOpen} 
+        onClose={() => setIsBalanceSheetOpen(false)} 
+      />
     </div>
   );
 }
-

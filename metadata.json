@@ -1,6 +1,6 @@
 {
-  "name": "Flex Ltd. Analysis Dashboard",
-  "description": "Strategic analysis dashboard for Flex Ltd. (2026-2031) comparing operational and fundamental perspectives.",
+  "name": "Flex Ltd. Análise Estratégica & Fundamentalista",
+  "description": "Painel completo de análise fundamentalista e estratégica de Flex Ltd. (NASDAQ: FLEX 2026-2031): Análise Graham & Dodd vs. Visão Operacional, Spin-off da unidade CPI, métricas financeiras verificadas e projeções de 1 e 5 anos.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
